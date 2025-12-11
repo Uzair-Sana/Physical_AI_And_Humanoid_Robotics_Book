@@ -1,0 +1,355 @@
+---
+title: "Develop AI-Robot Brain with NVIDIA Isaac"
+description: "A lab exercise to guide students through basic Isaac Sim simulation with Python control and conceptual integration with Isaac ROS for accelerated perception."
+tags: ["Isaac Sim", "Isaac ROS", "Robotics", "Simulation", "ROS 2", "NVIDIA"]
+---
+
+# Lab Exercise: Develop AI-Robot Brain with NVIDIA Isaac
+
+## 1. Introduction
+
+This lab exercise introduces you to NVIDIA Isaac Sim for high-fidelity robotic simulation and conceptually integrates it with Isaac ROS for accelerated perception tasks. By completing this lab, you will gain hands-on experience with basic robot control in a simulated environment and understand how Isaac ROS can enhance robotic applications.
+
+**Learning Objectives:**
+*   Understand the fundamentals of using Isaac Sim for robotic simulation.
+*   Learn how to control a robot within Isaac Sim using Python scripting.
+*   Grasp the conceptual integration of Isaac ROS for accelerated stereo perception within a ROS 2 framework.
+*   Familiarize yourself with the workflow of publishing and subscribing to ROS 2 topics for image and perception data.
+
+## 2. Prerequisites
+
+Before starting this lab, ensure you have the following:
+
+*   **NVIDIA Isaac Sim**: Installed and configured according to NVIDIA's official documentation. You should be able to launch it both with a UI and in headless mode.
+*   **Python 3.8+**: Installed and properly configured in your environment.
+*   **ROS 2 Humble or Iron**: Installed and sourced.
+*   **Basic Understanding of Isaac Sim Python Scripting**: Familiarity with `omni.isaac.core` concepts.
+*   **Basic Understanding of ROS 2**: Familiarity with ROS 2 concepts like nodes, topics, publishers, and subscribers.
+
+## 3. Task 1: Basic Robot Control in Isaac Sim
+
+In this task, you will launch Isaac Sim and control a Franka Emika Panda robot's joints using a Python script.
+
+### 3.1. Launch Isaac Sim
+
+You can launch Isaac Sim either with its graphical user interface (UI) or in a headless (no-GUI) mode. For this exercise, the provided script is configured to run in headless mode by default.
+
+To run with UI (if you want to visually inspect the simulation), modify `CONFIG = {"headless": True}` to `CONFIG = {"headless": False}` in the `isaac_sim_franka_control.py` script.
+
+### 3.2. Understanding and Running the Robot Control Script
+
+Navigate to the `physical-ai-robotics-book/docs/code/isaac/` directory. You will find a script named `isaac_sim_franka_control.py`. This script initializes an Isaac Sim world, loads a Franka Emika Panda robot, and sets its joint positions.
+
+**`physical-ai-robotics-book/docs/code/isaac/isaac_sim_franka_control.py`**:
+```python
+import carb
+from omni.isaac.kit import SimulationApp
+
+# This assumes that the 'omni.isaac.robot_description' extension is installed and enabled
+# If you encounter issues, ensure you have the necessary Isaac Sim packages installed.
+
+# Start Isaac Sim programmatically
+CONFIG = {"headless": True}  # Set to False to run with UI
+simulation_app = SimulationApp(CONFIG)
+
+import numpy as np
+import omni
+from omni.isaac.core import World
+from omni.isaac.core.articulations import Articulation
+from omni.isaac.core.utils.nucleus import get_assets_root_path
+from omni.isaac.core.utils.stage import add_reference_to_stage
+from omni.isaac.franka.controllers import RMPFlowController
+from omni.isaac.franka.tasks import PickPlace
+import time
+
+class FrankaControlApp:
+    def __init__(self):
+        self.world = World(stage_units_in_meters=1.0)
+        self.franka = None
+
+    async def setup_scene(self):
+        self.world.scene.add_default_ground_plane()
+
+        assets_root_path = get_assets_root_path()
+        if assets_root_path is None:
+            carb.log_error("Could not find Isaac Sim assets folder, exiting.")
+            simulation_app.close()
+            return
+
+        # Load Franka Emika Panda robot
+        robot_asset_path = assets_root_path + "/Isaac/Robots/Franka/franka_alt_fingers.usd"
+        add_reference_to_stage(usd_path=robot_asset_path, prim_path="/World/Franka")
+        self.franka = self.world.scene.add(
+            Articulation(prim_path="/World/Franka", name="franka_robot", translation=np.array([0.0, 0.0, 0.0]))
+        )
+
+        # Wait for Isaac Sim to load the robot
+        self.world.scene.enable_all_usd_physics()
+        await self.world.reset_async()
+
+        if self.franka:
+            self.franka.initialize()
+            carb.log_info("Franka robot loaded and initialized.")
+            print(f"Franka joint names: {self.franka.get_joint_names()}")
+        else:
+            carb.log_error("Franka robot not found after loading.")
+            simulation_app.close()
+            return
+
+    async def run_simulation(self):
+        await self.setup_scene()
+
+        if not self.franka:
+            return
+
+        # Get the number of joints for Franka (7 arm joints + 2 gripper joints)
+        num_franka_joints = len(self.franka.get_joints_indices())
+        if num_franka_joints < 9: # Expect at least 7 arm joints and 2 gripper
+            carb.log_error(f"Unexpected number of Franka joints: {num_franka_joints}")
+            simulation_app.close()
+            return
+
+        # Define a target joint configuration (example values for 7 arm joints)
+        # These are just example values, adjust as needed.
+        # Ensure the number of values matches the number of controllable joints (usually 7 for the arm)
+        # Gripper joints are usually controlled separately or implicitly.
+        target_joint_angles = np.array([0.0, -0.785, 0.0, -2.356, 0.0, 1.571, 0.785, 0.04, 0.04]) # Last two are gripper
+        # Clamp gripper values to be within limits (0.0 to 0.04)
+        target_joint_angles[-2:] = np.clip(target_joint_angles[-2:], 0.0, 0.04)
+
+
+        carb.log_info(f"Setting target joint angles: {target_joint_angles}")
+
+        # Apply joint position control
+        # The 'omni.isaac.franka' extension includes joint controllers
+        # For direct joint control, we can set target positions.
+        self.franka.set_joint_position_targets(target_joint_angles)
+
+
+        for i in range(500): # Run for some steps to see the robot move
+            self.world.step(render=True)
+            if i % 50 == 0:
+                current_joint_positions = self.franka.get_joint_positions()
+                # print(f"Step {i}, Current joint positions: {current_joint_positions}")
+            # Check if the robot has reached the target
+            # if np.allclose(current_joint_positions[:7], target_joint_angles[:7], atol=0.01):
+            #     carb.log_info(f"Robot reached target configuration at step {i}.")
+            #     break
+
+        carb.log_info("Simulation finished.")
+        simulation_app.close()
+
+if __name__ == "__main__":
+    app = FrankaControlApp()
+    simulation_app.update_event_loop()
+    simulation_app.new_stage_async().wait()
+    simulation_app.run_until_closed()
+
+    # The run_simulation needs to be called after the stage is ready
+    app.run_simulation()
+    # The application will close once run_simulation completes.
+```
+
+**Instructions:**
+1.  Open your terminal or command prompt.
+2.  Navigate to the `physical-ai-robotics-book/docs/code/isaac/` directory:
+    ```bash
+    cd F:\UZAIR DOCUMENTS\Spec-Driven Hackathon\Physical_AI_And_Humanoid_Robotics_Book\physical-ai-robotics-book/docs/code/isaac/
+    ```
+3.  Run the Python script:
+    ```bash
+    python isaac_sim_franka_control.py
+    ```
+4.  Observe the output. If running in headless mode, you will see log messages indicating the robot loading and joint positions being set. If running with UI, you will see the Franka robot moving to the target configuration.
+
+### 3.3. Modifying Joint Positions
+
+The `target_joint_angles` array in the script defines the desired position for each joint.
+```python
+target_joint_angles = np.array([0.0, -0.785, 0.0, -2.356, 0.0, 1.571, 0.785, 0.04, 0.04])
+```
+*   The first seven values correspond to the seven arm joints of the Franka Panda robot (in radians).
+*   The last two values (`0.04, 0.04`) control the gripper fingers (in meters, representing the width of the opening).
+
+**Exercise:**
+*   Modify some of the joint angle values (e.g., change `-0.785` to `0.785` or `1.0` to `2.0`) and the gripper values.
+*   Save the script and run it again to see how the robot's pose changes in the simulation.
+
+## 4. Task 2: Conceptual Isaac ROS Integration (Stereo Perception)
+
+Isaac ROS provides a collection of hardware-accelerated packages for robotics applications. In this task, you will conceptually integrate with `isaac_ros_stereo_image_proc` by publishing dummy stereo images and understanding the data flow.
+
+### 4.1. Role of `isaac_ros_stereo_image_proc`
+
+`isaac_ros_stereo_image_proc` is an Isaac ROS package that leverages NVIDIA GPUs to provide accelerated stereo image processing, including rectification, disparity computation, and point cloud generation. It takes raw stereo images as input and outputs processed data like disparity maps and 3D point clouds.
+
+### 4.2. Conceptual ROS 2 Environment Setup
+
+This section outlines the typical steps to set up a ROS 2 workspace and source the necessary files. You will not actually build `isaac_ros_stereo_image_proc` in this lab, as it requires specific hardware and Docker configurations.
+
+1.  **Create a ROS 2 workspace (if you don't have one):**
+    ```bash
+    mkdir -p ~/ros2_ws/src
+    cd ~/ros2_ws
+    ```
+2.  **Source your ROS 2 environment:**
+    ```bash
+    source /opt/ros/humble/setup.bash # Replace humble with iron if you are using ROS 2 Iron
+    ```
+3.  **Source your workspace overlay (after building, if you had packages):**
+    ```bash
+    source install/setup.bash
+    ```
+
+### 4.3. Publishing Dummy Stereo Images with `isaac_ros_stereo_node.py`
+
+You will use a simple ROS 2 node, `isaac_ros_stereo_node.py`, to publish dummy left and right stereo images. This simulates the output of a stereo camera in a real or simulated robot.
+
+**`physical-ai-robotics-book/docs/code/isaac/isaac_ros_stereo_node.py`**:
+```python
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image, PointCloud2
+from cv_bridge import CvBridge
+import cv2
+import numpy as np
+
+class IsaacROSStereoNode(Node):
+    def __init__(self):
+        super().__init__('isaac_ros_stereo_node')
+
+        # Create publishers for dummy stereo images
+        self.left_image_publisher = self.create_publisher(Image, 'left/image_raw', 10)
+        self.right_image_publisher = self.create_publisher(Image, 'right/image_raw', 10)
+
+        # Create subscribers for disparity and/or point cloud
+        self.disparity_subscriber = self.create_subscription(
+            Image,
+            'disparity',
+            self.disparity_callback,
+            10
+        )
+        self.pointcloud_subscriber = self.create_subscription(
+            PointCloud2,
+            'point_cloud',
+            self.pointcloud_callback,
+            10
+        )
+
+        self.timer = self.create_timer(1.0, self.publish_stereo_images) # Publish every 1 second
+        self.bridge = CvBridge()
+        self.get_logger().info('Isaac ROS Stereo Node initialized.')
+
+    def publish_stereo_images(self):
+        # Create dummy images
+        img_height, img_width = 480, 640
+        left_img_np = np.zeros((img_height, img_width, 3), dtype=np.uint8)
+        right_img_np = np.zeros((img_height, img_width, 3), dtype=np.uint8)
+
+        # Add some simple visual cues (e.g., colored rectangles)
+        cv2.rectangle(left_img_np, (50, 50), (150, 150), (255, 0, 0), -1) # Blue square on left
+        cv2.rectangle(right_img_np, (100, 50), (200, 150), (0, 255, 0), -1) # Green square on right (shifted)
+
+        # Convert numpy arrays to ROS Image messages
+        left_msg = self.bridge.cv2_to_imgmsg(left_img_np, encoding='rgb8')
+        right_msg = self.bridge.cv2_to_imgmsg(right_img_np, encoding='rgb8')
+
+        # Set header timestamp
+        current_time = self.get_clock().now().to_msg()
+        left_msg.header.stamp = current_time
+        left_msg.header.frame_id = 'left_camera_frame'
+        right_msg.header.stamp = current_time
+        right_msg.header.frame_id = 'right_camera_frame'
+
+        self.left_image_publisher.publish(left_msg)
+        self.right_image_publisher.publish(right_msg)
+        self.get_logger().info('Published dummy stereo images.')
+
+    def disparity_callback(self, msg):
+        self.get_logger().info(f'Received disparity image: {msg.width}x{msg.height} pixels, encoding: {msg.encoding}')
+        # You can process the disparity image here, e.g., convert to OpenCV format
+        try:
+            disparity_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
+            # Example: print min/max disparity values
+            if disparity_img.size > 0:
+                self.get_logger().info(f'Disparity min: {np.min(disparity_img)}, max: {np.max(disparity_img)}')
+        except Exception as e:
+            self.get_logger().error(f'Could not convert disparity image: {e}')
+
+
+    def pointcloud_callback(self, msg):
+        self.get_logger().info(f'Received PointCloud2 with {msg.width * msg.height} points in frame {msg.header.frame_id}')
+        # You can process the point cloud data here
+        # For example, iterate through points or extract specific fields.
+        # This is a conceptual node, so we'll just log its reception.
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = IsaacROSStereoNode()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+```
+
+**Instructions:**
+1.  Open a new terminal.
+2.  Navigate to the `physical-ai-robotics-book/docs/code/isaac/` directory and source your ROS 2 environment:
+    ```bash
+    cd F:\UZAIR DOCUMENTS\Spec-Driven Hackathon\Physical_AI_And_Humanoid_Robotics_Book\physical-ai-robotics-book/docs/code/isaac/
+    source /opt/ros/humble/setup.bash # Adjust for your ROS 2 version
+    ```
+3.  Run the ROS 2 node:
+    ```bash
+    python3 isaac_ros_stereo_node.py
+    ```
+    You should see messages indicating that dummy stereo images are being published.
+
+### 4.4. Conceptual Data Flow with `isaac_ros_stereo_image_proc`
+
+In a full Isaac ROS setup, the `isaac_ros_stereo_image_proc` node would perform the following:
+*   **Subscription**: It would subscribe to the `left/image_raw` and `right/image_raw` topics (published by our dummy node).
+*   **Processing**: It would then perform GPU-accelerated stereo rectification and disparity computation.
+*   **Publication**: Finally, it would publish the resulting disparity image on a `disparity` topic and/or a 3D point cloud on a `point_cloud` topic.
+
+Our `isaac_ros_stereo_node.py` also includes conceptual subscribers for `disparity` and `point_cloud` to demonstrate how a downstream node would receive this processed data.
+
+### 4.5. Visualizing Data with `rviz2`
+
+`rviz2` is a 3D visualizer for ROS 2. You can use it to visualize topics like images and point clouds.
+
+1.  **Open another new terminal.**
+2.  **Source your ROS 2 environment:**
+    ```bash
+    source /opt/ros/humble/setup.bash # Adjust for your ROS 2 version
+    ```
+3.  **Launch `rviz2`:**
+    ```bash
+    rviz2
+    ```
+4.  **In `rviz2`:**
+    *   Click "Add" in the "Displays" panel.
+    *   Find and add "Image" twice.
+    *   For the first "Image" display, set the "Image Topic" to `/left/image_raw`.
+    *   For the second "Image" display, set the "Image Topic" to `/right/image_raw`.
+    *   You should now see the dummy blue and green rectangles from the published stereo images.
+
+5.  **Conceptual Visualization of Disparity/Point Cloud:**
+    *   If `isaac_ros_stereo_image_proc` were running, you would add an "Image" display for `/disparity` to see the disparity map and a "PointCloud2" display for `/point_cloud` to visualize the 3D scene reconstructed from the stereo images. Since we are not running the full Isaac ROS stack, these topics will not be active, but this demonstrates the visualization workflow.
+
+## 5. Reflection Questions
+
+1.  What are the key benefits of using a simulation environment like NVIDIA Isaac Sim for robotics development compared to working directly with physical hardware?
+2.  How does a framework like Isaac ROS contribute to improving the performance of robotics applications, especially in perception tasks?
+3.  Consider a real-world scenario where a robot needs to navigate an unknown environment. How would Isaac Sim and Isaac ROS conceptually fit into the development and deployment pipeline for such a robot?
+
+## 6. Further Exploration
+
+Here are some ideas to extend this lab and delve deeper into NVIDIA Isaac capabilities:
+
+*   **Synthetic Data Generation in Isaac Sim**: Explore Isaac Sim's capabilities for generating synthetic datasets (e.g., RGB-D, semantic segmentation) to train AI models for perception tasks.
+*   **Integrate a Real Isaac ROS Package**: If you have access to NVIDIA Jetson hardware or a compatible Docker environment, try setting up and running a real Isaac ROS package (e.g., `isaac_ros_argus_camera`, `isaac_ros_apriltag`) to process live camera data or simulated data from Isaac Sim.
+*   **Advanced Robot Control**: Implement more advanced control strategies for the Franka robot in Isaac Sim, such as inverse kinematics or path planning.
+*   **Develop a Custom ROS 2 Node for Isaac Sim**: Create a custom ROS 2 node that directly interfaces with Isaac Sim to publish sensor data (e.g., camera images, lidar scans) from the simulation to ROS 2 topics.

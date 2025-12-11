@@ -1,0 +1,115 @@
+---
+title: Kinematics of a Simple Robotic Arm
+sidebar_label: Humanoid Robotics Kinematics
+---
+
+## Introduction
+Humanoid robotics is a fascinating field that combines mechanical engineering, artificial intelligence, and control theory. A fundamental concept in robotics is kinematics, which describes the motion of a robot without considering the forces that cause the motion. In this exercise, you will implement forward kinematics for a simple 2-Degree of Freedom (2-DOF) robotic arm, a basic component found in many humanoid systems.
+
+## Learning Objectives
+-   Understand the basic structure and components of a simple robotic arm.
+-   Learn about joint angles and link lengths in robot kinematics.
+-   Implement forward kinematics to calculate the end-effector position of a 2-DOF arm.
+-   Grasp the mathematical principles behind robot movement.
+
+## Setup
+Ensure you have Python 3.8+ installed. The `numpy` library is highly recommended for vector and matrix operations.
+
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: `venv\Scripts\activate`
+pip install numpy
+```
+
+## Task 1: Define a 2-DOF Robotic Arm
+Consider a 2-DOF robotic arm operating in a 2D plane. It has:
+-   A base at `(0, 0)`.
+-   Link 1 with length `L1`.
+-   Link 2 with length `L2`.
+-   Joint 1 at the base, with angle `theta1` (relative to the x-axis).
+-   Joint 2 at the end of Link 1, with angle `theta2` (relative to Link 1).
+
+Draw this out to visualize the components and angles.
+
+## Task 2: Implement Forward Kinematics
+Write a Python function `forward_kinematics(L1, L2, theta1_deg, theta2_deg)` that takes the link lengths and joint angles (in degrees) as input and returns the `(x, y)` coordinates of the end-effector.
+
+Recall the formulas for a 2-DOF arm:
+
+-   **Position of Joint 2 (end of Link 1):**
+    `x1 = L1 * cos(theta1)`
+    `y1 = L1 * sin(theta1)`
+
+-   **Position of End-Effector (end of Link 2):**
+    `x_effector = x1 + L2 * cos(theta1 + theta2)`
+    `y_effector = y1 + L2 * sin(theta1 + theta2)`
+
+Remember to convert angles from degrees to radians for trigonometric functions.
+
+```python
+import numpy as np
+
+def forward_kinematics(L1, L2, theta1_deg, theta2_deg):
+    """
+    Calculates the end-effector position of a 2-DOF robotic arm.
+
+    Args:
+        L1 (float): Length of the first link.
+        L2 (float): Length of the second link.
+        theta1_deg (float): Angle of the first joint in degrees (relative to x-axis).
+        theta2_deg (float): Angle of the second joint in degrees (relative to Link 1).
+
+    Returns:
+        tuple: (x_effector, y_effector) coordinates of the end-effector.
+    """
+    theta1_rad = np.radians(theta1_deg)
+    theta2_rad = np.radians(theta2_deg)
+
+    # Position of the first joint (end of Link 1)
+    x1 = L1 * np.cos(theta1_rad)
+    y1 = L1 * np.sin(theta1_rad)
+
+    # Position of the end-effector (end of Link 2)
+    # The angle for the second link is relative to the first link, so sum the angles
+    x_effector = x1 + L2 * np.cos(theta1_rad + theta2_rad)
+    y_effector = y1 + L2 * np.sin(theta1_rad + theta2_rad)
+
+    return (x_effector, y_effector)
+
+# Test cases
+if __name__ == "__main__":
+    print("--- Forward Kinematics Examples ---")
+
+    # Example 1: Arm stretched along x-axis
+    L1_ex1, L2_ex1 = 10, 5
+    theta1_ex1, theta2_ex1 = 0, 0
+    ee_pos_ex1 = forward_kinematics(L1_ex1, L2_ex1, theta1_ex1, theta2_ex1)
+    print(f"L1={L1_ex1}, L2={L2_ex1}, theta1={theta1_ex1}°, theta2={theta2_ex1}° -> EE Pos: ({ee_pos_ex1[0]:.2f}, {ee_pos_ex1[1]:.2f})")
+    # Expected: (15.00, 0.00)
+
+    # Example 2: Arm bent upwards
+    L1_ex2, L2_ex2 = 10, 5
+    theta1_ex2, theta2_ex2 = 90, 0
+    ee_pos_ex2 = forward_kinematics(L1_ex2, L2_ex2, theta1_ex2, theta2_ex2)
+    print(f"L1={L1_ex2}, L2={L2_ex2}, theta1={theta1_ex2}°, theta2={theta2_ex2}° -> EE Pos: ({ee_pos_ex2[0]:.2f}, {ee_pos_ex2[1]:.2f})")
+    # Expected: (0.00, 15.00)
+
+    # Example 3: Arm bent at an angle
+    L1_ex3, L2_ex3 = 10, 5
+    theta1_ex3, theta2_ex3 = 45, 90 # First link at 45, second link perpendicular to first
+    ee_pos_ex3 = forward_kinematics(L1_ex3, L2_ex3, theta1_ex3, theta2_ex3)
+    print(f"L1={L1_ex3}, L2={L2_ex3}, theta1={theta1_ex3}°, theta2={theta2_ex3}° -> EE Pos: ({ee_pos_ex3[0]:.2f}, {ee_pos_ex3[1]:.2f})")
+    # Expected: x = 10*cos(45) + 5*cos(135) = 7.07 - 3.54 = 3.53
+    #           y = 10*sin(45) + 5*sin(135) = 7.07 + 3.54 = 10.61
+    # Actual values may vary slightly due to floating point precision
+
+    # Example 4: A more complex configuration
+    L1_ex4, L2_ex4 = 7, 3
+    theta1_ex4, theta2_ex4 = 30, -60
+    ee_pos_ex4 = forward_kinematics(L1_ex4, L2_ex4, theta1_ex4, theta2_ex4)
+    print(f"L1={L1_ex4}, L2={L2_ex4}, theta1={theta1_ex4}°, theta2={theta2_ex4}° -> EE Pos: ({ee_pos_ex4[0]:.2f}, {ee_pos_ex4[1]:.2f})")
+
+```
+
+## Expected Outcome
+You will have a Python function that correctly calculates the end-effector position for a 2-DOF robotic arm given its link lengths and joint angles. By running the provided test cases, you should observe the calculated `(x, y)` coordinates, confirming your understanding of forward kinematics and how it applies to robotic arm movement.

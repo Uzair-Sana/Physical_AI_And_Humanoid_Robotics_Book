@@ -1,0 +1,6 @@
+<!-- Placeholder for URDF Example Diagram
+
+### URDF Example Diagram Description
+
+The URDF Example Diagram visually represents a \"Simple Two-Link Robot\" structure. At the bottom of the diagram, a blue rectangular prism labeled `base_link` serves as the foundational component of the robot. Connected to this `base_link` is a red cylindrical component labeled `arm_link`.\n\nThe connection between the `base_link` and the `arm_link` is facilitated by a `revolute` joint, explicitly labeled as `base_to_arm_joint`. This joint is designed to allow the `arm_link` to rotate relative to the `base_link` exclusively around the Z-axis, indicating a single degree of rotational freedom. The diagram clearly highlights these three key elements: the `base_link` (blue box), the `arm_link` (red cylinder), and the `base_to_arm_joint` which defines their rotational relationship.
+-->

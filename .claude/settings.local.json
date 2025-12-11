@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git fetch:*)",
+      "Bash(pwsh -Command:*)",
+      "Bash(git checkout:*)",
+      "Bash(.specify/scripts/bash/create-phr.sh:*)",
+      "Bash(.specify/scripts/powershell/check-prerequisites.ps1:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(npx create-docusaurus@latest:*)",
+      "Bash(mkdir:*)",
+      "WebSearch",
+      "Bash(powershell.exe:*)",
+      "Bash(ls:*)",
+      "Bash(npm install)",
+      "Bash(npm run build)",
+      "Bash(.specify/scripts/powershell/setup-plan.ps1:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

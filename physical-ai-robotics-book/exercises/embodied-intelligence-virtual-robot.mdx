@@ -1,0 +1,127 @@
+---
+title: Exploring Embodied Intelligence with a Virtual Robot
+sidebar_label: Embodied Intelligence
+---
+
+## Introduction
+This exercise introduces the core concepts of Physical AI and embodied intelligence. You will simulate a simple virtual robot interacting with its environment to understand how physical embodiment influences AI behavior and decision-making, in contrast to purely digital systems.
+
+## Learning Objectives
+-   Understand the concept of embodied intelligence.
+-   Simulate basic robot-environment interactions in a simplified virtual setting.
+-   Appreciate the challenges and opportunities of AI within a physical context.
+
+## Setup
+Ensure you have Python 3.8+ installed. No special libraries are strictly required for this basic simulation, but you can use `math` for calculations if needed.
+
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: `venv\Scripts\activate`
+pip install numpy # numpy is useful for vector operations
+```
+
+## Task 1: Design a Simple Virtual Robot
+Create a Python class `VirtualRobot` that has a position (x, y), an orientation (angle), and methods for movement (`move_forward`, `turn`).
+
+```python
+import math
+
+class VirtualRobot:
+    def __init__(self, x=0.0, y=0.0, orientation_deg=0.0):
+        self.x = x
+        self.y = y
+        self.orientation_rad = math.radians(orientation_deg) # Store in radians
+
+    def move_forward(self, distance):
+        self.x += distance * math.cos(self.orientation_rad)
+        self.y += distance * math.sin(self.orientation_rad)
+        print(f"Robot moved to ({self.x:.2f}, {self.y:.2f})")
+
+    def turn(self, angle_deg):
+        self.orientation_rad += math.radians(angle_deg)
+        self.orientation_rad = math.fmod(self.orientation_rad, 2 * math.pi) # Keep angle within 0-2pi
+        print(f"Robot turned by {angle_deg} degrees. New orientation: {math.degrees(self.orientation_rad):.2f} degrees")
+
+    def get_position(self):
+        return (self.x, self.y)
+
+    def get_orientation(self):
+        return math.degrees(self.orientation_rad)
+
+# Example usage:
+# robot = VirtualRobot(orientation_deg=90)
+# robot.move_forward(5)
+# robot.turn(-45)
+```
+
+## Task 2: Create a Virtual Environment with a Target
+Define a `VirtualEnvironment` that contains a target location. The robot should be able to "sense" the direction to this target.
+
+```python
+class VirtualEnvironment:
+    def __init__(self, target_x, target_y):
+        self.target_x = target_x
+        self.target_y = target_y
+        print(f"Target set at ({self.target_x}, {self.target_y})")
+
+    def get_target_location(self):
+        return (self.target_x, self.target_y)
+
+# Example usage:
+# env = VirtualEnvironment(target_x=10, target_y=10)
+```
+
+## Task 3: Implement a Simple Embodied Behavior (Go-to-Target)
+Implement a control loop where the `VirtualRobot` tries to navigate to the `VirtualEnvironment`'s target.
+
+1.  Calculate the vector from the robot to the target.
+2.  Calculate the angle this vector makes with the robot's current orientation.
+3.  Based on this angle, decide whether to turn left or right, and then move forward.
+4.  Stop when the robot is sufficiently close to the target.
+
+```python
+# Continue from previous classes
+
+def run_simulation(robot, environment, threshold=0.5, step_distance=1.0, turn_angle=15):
+    print("\n--- Starting Simulation ---")
+    steps = 0
+    while True:
+        rx, ry = robot.get_position()
+        tx, ty = environment.get_target_location()
+
+        distance_to_target = math.sqrt((tx - rx)**2 + (ty - ry)**2)
+        if distance_to_target < threshold:
+            print(f"Target reached in {steps} steps! Final position: ({rx:.2f}, {ry:.2f})")
+            break
+
+        # Calculate angle to target
+        angle_to_target_rad = math.atan2(ty - ry, tx - rx)
+        current_orientation_rad = robot.orientation_rad
+
+        # Calculate relative angle difference
+        angle_diff_rad = angle_to_target_rad - current_orientation_rad
+        # Normalize angle_diff_rad to be within [-pi, pi]
+        angle_diff_rad = math.atan2(math.sin(angle_diff_rad), math.cos(angle_diff_rad))
+
+
+        if abs(math.degrees(angle_diff_rad)) > 5: # If misalignment is significant
+            if angle_diff_rad > 0:
+                robot.turn(turn_angle)
+            else:
+                robot.turn(-turn_angle)
+        else:
+            robot.move_forward(step_distance)
+
+        steps += 1
+        if steps > 100: # Prevent infinite loops
+            print("Simulation stopped: Too many steps, target might be unreachable.")
+            break
+
+# Main execution
+# robot = VirtualRobot(x=0, y=0, orientation_deg=45)
+# env = VirtualEnvironment(target_x=10, target_y=10)
+# run_simulation(robot, env)
+```
+
+## Expected Outcome
+You should have a Python script that simulates a robot moving towards a target in a 2D environment. The output should show the robot's position and orientation updates at each step, concluding when the target is reached. This demonstrates a basic form of embodied intelligence where the robot's physical presence and movement capabilities are integral to achieving its goal.

@@ -1,0 +1,134 @@
+---
+title: Simulate Humanoid Robots with Gazebo & Unity
+sidebar_position: 1
+---
+
+# Lab Exercise: Simulate Humanoid Robots with Gazebo & Unity
+
+## 1. Introduction
+
+This lab exercise guides you through integrating and controlling a basic robot in two popular simulation environments: Gazebo and Unity, both utilizing ROS 2 for communication. By the end of this lab, you will understand the fundamental steps for setting up a robot simulation in both platforms and controlling it via ROS 2 topics.
+
+**Learning Objectives:**
+*   Understand the basics of robot simulation in Gazebo and Unity.
+*   Learn how to integrate ROS 2 with Gazebo for robot control and sensor data visualization.
+*   Learn how to integrate ROS 2 with Unity for robot control and camera image publishing.
+*   Compare the simulation experiences and capabilities of Gazebo and Unity.
+
+## 2. Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+*   **Python**: Version 3.8 or higher.
+*   **ROS 2**: Humble or Iron distribution installed and sourced.
+*   **Gazebo**: Installed and functional (usually comes with ROS 2 installation or can be installed separately).
+*   **Unity**: Version 2022.3 LTS or newer.
+    *   **Unity Robotics Hub**: Installed in your Unity project.
+    *   **ROS-TCP-Endpoint**: Installed in your Unity project via Unity Robotics Hub.
+
+## 3. Setup for Gazebo Integration
+
+In this section, you will launch a robot in Gazebo, control it using ROS 2, and visualize its sensor data.
+
+1.  **Launch a Simple Gazebo World with a Robot**:
+    First, source your ROS 2 environment. Then, launch a Gazebo world with a differential drive robot. You can use an example from `ros_gz_sim_demos` or a TurtleBot3-like model if available.
+
+    ```bash
+    # Example using ros_gz_sim_demos (you might need to install this package: sudo apt install ros-<ros2-distro>-ros-gz-sim-demos)
+    ros2 launch ros_gz_sim_demos diff_drive.launch.py
+    ```
+
+    This command should open Gazebo with a basic differential drive robot in a simple world.
+
+2.  **Run the `gazebo_ros2_interface.py` Node**:
+    This Python node acts as an interface between ROS 2 and Gazebo, allowing you to send commands to the robot and receive sensor data.
+
+    ```bash
+    # Navigate to the code directory
+    cd F:/UZAIR DOCUMENTS/Spec-Driven Hackathon/Physical_AI_And_Humanoid_Robotics_Book/docs/code/ros2/
+
+    # Run the Python node
+    python3 gazebo_ros2_interface.py
+    ```
+    *(Note: You may need to adapt the `gazebo_ros2_interface.py` script to match the topic names and message types of the specific robot model you launched in Gazebo.)*
+
+3.  **Control the Robot using `ros2 topic pub /cmd_vel`**:
+    Open a new terminal, source your ROS 2 environment, and send velocity commands to the robot.
+
+    ```bash
+    ros2 topic pub /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.2, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.5}}' --once
+    ```
+    Repeat this command with different `linear.x` and `angular.z` values to make the robot move forward, backward, turn, etc.
+
+4.  **Visualize Laser Scan Data using `ros2 topic echo /scan` and `rviz2`**:
+    Open two new terminals, source your ROS 2 environment in each.
+
+    In the first terminal, echo the laser scan data:
+    ```bash
+    ros2 topic echo /scan
+    ```
+    In the second terminal, launch `rviz2` to visualize the laser scan:
+    ```bash
+    rviz2
+    ```
+    In `rviz2`, add a "LaserScan" display, set the topic to `/scan`, and ensure the fixed frame is correctly set (e.g., `base_link` or `laser_frame` depending on your robot model).
+
+## 4. Setup for Unity Integration
+
+In this section, you will set up a Unity project to simulate a humanoid robot, integrate it with ROS 2, and control it from a Python script.
+
+1.  **Create a New Unity Project and Import Robotics Hub/ROS-TCP-Endpoint**:
+    *   Open Unity Hub and create a new 3D Core project (or any suitable template).
+    *   Once the project is open, go to `Window > Unity Robotics > Robotics Hub`.
+    *   In the Robotics Hub window, navigate to "ROS-TCP-Endpoint" and click "Install" if not already installed. Also, ensure "Unity Robotics Core" is installed.
+
+2.  **Import a Simple Humanoid Robot Model**:
+    *   You can use a simple humanoid model from Unity's Asset Store (e.g., a basic character model), or import a URDF file if you have one. For simplicity, drag and drop a basic 3D model (e.g., a capsule or a simple humanoid primitive) into your scene hierarchy. Let's call this GameObject `HumanoidRobot`.
+
+3.  **Attach the `RosUnityInterface.cs` Script**:
+    This C# script will handle communication between Unity and ROS 2.
+
+    ```bash
+    # Assuming docs/code/unity/ contains RosUnityInterface.cs
+    # You will manually drag and drop this script into your Unity project's Assets folder,
+    # then attach it to your HumanoidRobot GameObject in the Inspector.
+    ```
+    Drag the `RosUnityInterface.cs` file (from `F:/UZAIR DOCUMENTS/Spec-Driven Hackathon/Physical_AI_And_Humanoid_Robotics_Book/docs/code/unity/` - assuming it exists there) into your Unity project's `Assets` folder. Then, select your `HumanoidRobot` GameObject in the Hierarchy and drag the `RosUnityInterface.cs` script onto it in the Inspector window to attach it as a component.
+
+    *(Note: You will likely need to implement the actual robot control logic within this script, subscribing to ROS 2 topics (e.g., `/cmd_vel`) and translating them into Unity movements for your `HumanoidRobot`.)*
+
+4.  **Configure the Virtual Camera and `ROS-TCP-Endpoint` Connection**:
+    *   **Virtual Camera**: In your Unity scene, create a new camera (`GameObject > Camera`). Position it to view your `HumanoidRobot`. You might need to add a script to this camera to publish its images to a ROS 2 topic (this would be part of `RosUnityInterface.cs` or a separate camera script).
+    *   **ROS-TCP-Endpoint**: In your Unity scene, ensure there's a `ROS Connection` GameObject (usually created automatically when you install `ROS-TCP-Endpoint`). In its Inspector, you can configure the `ROS IP Address` (your ROS 2 machine's IP) and `Port` (default is 10000).
+
+5.  **Run the `unity_robot_controller.py` Node**:
+    This Python node will send commands to the Unity robot and receive data (e.g., camera images).
+
+    ```bash
+    # Navigate to the code directory
+    cd F:/UZAIR DOCUMENTS/Spec-Driven Hackathon/Physical_AI_And_Humanoid_Robotics_Book/docs/code/ros2/
+
+    # Run the Python node
+    python3 unity_robot_controller.py
+    ```
+    *(Note: You will need to adapt the `unity_robot_controller.py` script to publish to the correct topics that your `RosUnityInterface.cs` script subscribes to in Unity for controlling your specific `HumanoidRobot`.)*
+
+6.  **Observe Robot Movement in Unity and Camera Image Publishing**:
+    *   With both Unity (in Play Mode) and the `unity_robot_controller.py` node running, observe your `HumanoidRobot` moving in Unity based on the commands sent from ROS 2.
+    *   If your Unity camera is set up to publish images, open a new terminal and run `ros2 topic echo /unity_camera/image_raw` (or your chosen topic name) to see the image data being published. You can also use `rviz2` to visualize the camera stream.
+
+## 5. Reflection Questions
+
+1.  What were the key differences in setting up the robot simulation environment in Gazebo versus Unity?
+2.  How did the control mechanisms (ROS 2 topics) differ or remain similar between the two simulators?
+3.  What are the advantages and disadvantages of using Gazebo for robotics simulation?
+4.  What are the advantages and disadvantages of using Unity for robotics simulation?
+5.  In which scenarios would you choose Gazebo over Unity, and vice-versa, for robot simulation?
+
+## 6. Further Exploration
+
+*   **Advanced Robot Models**: Integrate more complex URDF/SDF robot models with multiple joints and sensors into both Gazebo and Unity.
+*   **Implement Basic Navigation**: Use ROS 2 navigation stack components (e.g., `nav2`) to enable autonomous navigation for your robot in both simulators.
+*   **Add More Sensors**: Integrate additional sensors like IMUs, depth cameras, or force/torque sensors and publish their data to ROS 2 topics.
+*   **Humanoid Motion**: For Unity, explore more advanced humanoid animation and inverse kinematics for realistic robot movements controlled by ROS 2.
+*   **Multi-robot Simulation**: Set up a simulation with multiple robots communicating via ROS 2 in both environments.

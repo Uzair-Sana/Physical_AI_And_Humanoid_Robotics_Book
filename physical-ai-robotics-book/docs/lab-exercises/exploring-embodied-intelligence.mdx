@@ -1,0 +1,145 @@
+---
+title: Exploring Embodied Intelligence with a Virtual Robot
+description: A lab exercise to explore the foundations of Physical AI and embodied intelligence using a simulated robotic environment.
+tags: [Physical AI, Embodied Intelligence, Robotics, Simulation, Lab Exercise]
+---
+
+# Exploring Embodied Intelligence with a Virtual Robot
+
+## Introduction
+
+Welcome to this lab exercise, where we will dive into the fascinating world of Physical AI and embodied intelligence. Physical AI refers to intelligent systems that interact with the physical world through their bodies, sensors, and actuators. Embodied intelligence emphasizes that intelligence emerges from the interaction of a physical body with its environment. In this exercise, you will gain hands-on experience by controlling a virtual robot in a simulated environment, observing how its physical embodiment influences its behavior and learning.
+
+## Learning Objectives
+
+By the end of this exercise, you will be able to:
+- Understand the core concepts of Physical AI and embodied intelligence.
+- Set up a basic simulated robotic environment.
+- Program a virtual robot to perform simple tasks.
+- Analyze how physical constraints and sensory input affect robot behavior.
+
+## Prerequisites
+
+Before you begin, ensure you have:
+- Python 3.8+ installed on your system.
+- Basic familiarity with Python programming.
+- An understanding of fundamental robotics concepts (optional but helpful).
+
+## Setup
+
+1.  **Create a Virtual Environment (Recommended):**
+    ```bash
+    python -m venv venv-robot
+    source venv-robot/bin/activate  # On Windows, use `venv-robot\Scripts\activate`
+    ```
+
+2.  **Install Necessary Libraries:**
+    We will use a simplified simulation library for this exercise. For the purpose of this example, let's assume a hypothetical `simple_robot_sim` library.
+    ```bash
+    pip install simple_robot_sim
+    ```
+    *(Note: Replace `simple_robot_sim` with an actual suitable library like `pybullet` or `gym` if you intend to run this. For this exercise, we will focus on the conceptual aspects.)*
+
+## Lab Exercise: Navigate and Interact
+
+In this exercise, you will program a virtual robot to navigate a simple environment and interact with an object.
+
+### Task 1: Basic Movement
+
+Let's start by making the robot move forward and turn.
+
+1.  **Create a new Python file** named `robot_control.py`.
+2.  **Add the following code** to `robot_control.py`:
+
+    ```python
+    # robot_control.py
+    from simple_robot_sim import Robot, Environment
+
+    def run_basic_movement():
+        env = Environment(width=10, height=10)
+        robot = Robot(env, x=1, y=1, orientation=0) # Start at (1,1) facing right
+
+        print("Robot starting position:", robot.get_position())
+
+        # Move forward
+        robot.move_forward(distance=2)
+        print("Robot after moving forward:", robot.get_position())
+
+        # Turn left
+        robot.turn_left(degrees=90)
+        print("Robot after turning left:", robot.get_orientation())
+
+        # Move forward again
+        robot.move_forward(distance=1.5)
+        print("Robot after moving forward again:", robot.get_position())
+
+        env.render() # Visualize the environment (if supported by library)
+
+    if __name__ == "__main__":
+        run_basic_movement()
+    ```
+
+3.  **Run the script:**
+    ```bash
+    python robot_control.py
+    ```
+    Observe the output and, if the `simple_robot_sim` library supports it, the visualization of the robot's movement.
+
+### Task 2: Obstacle Avoidance
+
+Now, let's introduce an obstacle and make the robot avoid it using simple sensor readings.
+
+1.  **Modify `robot_control.py`** to include an obstacle and a basic avoidance logic.
+
+    ```python
+    # robot_control.py (updated)
+    from simple_robot_sim import Robot, Environment, Obstacle
+
+    def run_obstacle_avoidance():
+        env = Environment(width=10, height=10)
+        robot = Robot(env, x=1, y=1, orientation=0)
+        obstacle = Obstacle(env, x=4, y=1, size=1) # Place an obstacle
+
+        print("Robot starting position:", robot.get_position())
+
+        for _ in range(10): # Try to move 10 steps
+            sensor_reading = robot.get_front_sensor_reading() # Hypothetical sensor
+            print(f"Sensor reading: {sensor_reading}")
+
+            if sensor_reading < 2.0: # If obstacle is close
+                print("Obstacle detected! Turning right.")
+                robot.turn_right(degrees=45)
+            else:
+                print("Path clear, moving forward.")
+                robot.move_forward(distance=0.5)
+
+            print(f"Robot position: {robot.get_position()}, orientation: {robot.get_orientation()}")
+            env.render() # Visualize each step
+
+        env.render()
+
+    if __name__ == "__main__":
+        # run_basic_movement() # You can comment this out or keep it
+        run_obstacle_avoidance()
+    ```
+
+4.  **Run the updated script:**
+    ```bash
+    python robot_control.py
+    ```
+    Observe how the robot's "intelligence" (the simple `if/else` logic) combined with its "embodiment" (sensors and actuators) allows it to navigate its environment.
+
+## Reflection Questions
+
+1.  How did the robot's physical abilities (movement, turning) and sensory input (front sensor) influence its ability to complete the tasks?
+2.  Imagine if the robot had different sensors (e.g., vision, touch). How might that change its strategy for obstacle avoidance?
+3.  What are the limitations of this simple embodied intelligence approach? How could you make the robot more "intelligent"?
+
+## Further Exploration
+
+-   **Implement more complex behaviors:** Try to make the robot reach a specific target, or pick up an object.
+-   **Experiment with different environments:** Add more obstacles, or create a maze.
+-   **Explore different sensor modalities:** If your chosen simulation library allows, integrate camera input or more advanced proximity sensors.
+-   **Introduce learning:** Research basic reinforcement learning algorithms to allow the robot to learn behaviors through trial and error.
+
+This lab exercise provides a foundational understanding of how a robot's physical form and its interaction with the environment are crucial for the emergence of intelligence.

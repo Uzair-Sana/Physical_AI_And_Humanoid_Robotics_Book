@@ -1,0 +1,329 @@
+---
+title: Simulate Humanoid Robots with Gazebo & Unity
+sidebar_label: Gazebo & Unity Simulation
+---
+
+# Simulate Humanoid Robots with Gazebo & Unity
+
+## 1. Learning Objectives
+
+By completing this module, students will be able to:
+*   Understand the importance and benefits of robot simulation in robotics development.
+*   Set up and configure Gazebo for simulating robotic environments and models.
+*   Integrate Gazebo simulations with ROS 2 for sending commands and receiving sensor data.
+*   Utilize Unity for high-fidelity robotics simulation, leveraging its advanced rendering and extensibility.
+*   Integrate Unity simulations with ROS 2 using the Unity Robotics Hub and ROS-TCP-Endpoint.
+*   Generate synthetic data for machine learning using Unity's Perception Package.
+*   Compare and contrast Gazebo and Unity for robotics simulation, making informed decisions on tool selection based on project requirements.
+
+## 2. Introduction to Robot Simulation
+
+Robot simulation is a critical aspect of modern robotics development, offering a safe, cost-effective, and efficient environment to design, test, and validate robotic systems. Before deploying robots in the real world, developers can use simulations to:
+*   **Rapid Prototyping**: Quickly iterate on robot designs and control algorithms without physical hardware.
+*   **Cost Reduction**: Avoid damage to expensive hardware during initial testing phases.
+*   **Safety**: Test hazardous scenarios or complex behaviors in a controlled virtual environment.
+*   **Reproducibility**: Easily reproduce experiments and test cases for debugging and analysis.
+*   **Data Generation**: Create vast amounts of synthetic data for training machine learning models, especially for perception tasks.
+
+## 3. Gazebo for Robotics Simulation (Weeks 6-7)
+
+### Overview
+
+Gazebo is a powerful open-source 3D robot simulator widely used in the robotics community, especially within the Robot Operating System (ROS) ecosystem. It provides the ability to accurately simulate populations of robots, sensors, and objects in a 3D environment. Key features include:
+*   **Realistic Physics Engine**: Simulates gravity, inertia, friction, and collisions.
+*   **High-Quality Graphics**: Renders environments and robot models realistically.
+*   **Sensor Simulation**: Mimics the output of various sensors like cameras, LiDAR, IMU, and more.
+*   **Extensible Plugin Architecture**: Allows users to customize behaviors and integrate with external libraries.
+*   **ROS Integration**: Seamlessly interfaces with ROS and ROS 2, making it a cornerstone for many robotics projects.
+
+### Installation and Setup
+
+For detailed installation instructions, please refer to the official Gazebo documentation. Typically, installation involves adding the Gazebo repositories and installing the necessary packages:
+
+```bash
+# Example for Ubuntu (refer to official docs for precise steps and versioning)
+sudo sh -c 'echo "deb http://packages.osrfoundation.org/gazebo/ubuntu-stable `lsb_release -cs` main" > /etc/apt/sources.list.d/gazebo-stable.list'
+wget http://packages.osrfoundation.org/gazebo.key -O - | sudo apt-key add -
+sudo apt update
+sudo apt install gazebo-ros-pkgs
+```
+
+### Worlds and Models
+
+Gazebo simulations are built around `.world` files and robot models.
+*   A **`.world` file** defines the simulation environment, including static objects (buildings, terrain), lighting, gravity, and the initial placement of robots. It's an SDF (Simulation Description Format) file.
+*   **Robot Models** describe the robot's kinematics, dynamics, visual properties, and sensor configurations. These are often defined using URDF (Unified Robot Description Format) or SDF. SDF is a superset of URDF and is Gazebo's native format, allowing for more comprehensive descriptions including joint limits, physics properties, and sensor attachments directly.
+
+### Physics Engine
+
+Gazebo supports various physics engines to perform realistic simulations. The choice of physics engine can impact the accuracy and performance of the simulation:
+*   **ODE (Open Dynamics Engine)**: The default and most commonly used.
+*   **Bullet**: Offers good performance and robust collision detection.
+*   **DART (Dynamic Animation and Robotics Toolkit)**: Known for its efficient and accurate dynamics.
+*   **Simbody**: Useful for biomechanical simulations.
+
+### Sensors and Actuators
+
+Gazebo provides extensive capabilities for simulating a wide range of sensors and actuators:
+*   **Sensors**:
+    *   **Cameras**: RGB, depth, and stereo cameras.
+    *   **LiDAR**: 2D and 3D laser scanners.
+    *   **IMU (Inertial Measurement Unit)**: Accelerometers and gyroscopes.
+    *   **Contact Sensors**: Detect collisions.
+    *   **Force-Torque Sensors**: Measure forces and torques at joints.
+*   **Actuators**: Gazebo can simulate the effects of motor commands on robot joints, allowing for the development and testing of control algorithms.
+
+### ROS 2 Integration
+
+Connecting Gazebo to ROS 2 is crucial for controlling simulated robots and processing sensor data. The `ros_gz_bridge` package facilitates this communication, allowing data to flow between Gazebo topics and ROS 2 topics.
+
+```bash
+# Example to bridge a Gazebo topic to a ROS 2 topic
+ros2 run ros_gz_bridge parameter_bridge /model/my_robot/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist
+ros2 run ros_gz_bridge parameter_bridge /camera/image_raw@sensor_msgs/msg/Image@gz.msgs.Image
+```
+
+### Example: Simple Gazebo Simulation with a Basic Robot Model and ROS 2 Communication
+
+Let's assume you have a basic URDF model named `my_robot.urdf` and a launch file to spawn it in an empty Gazebo world.
+
+**`my_robot.urdf` (simplified)**:
+
+```xml
+<?xml version="1.0"?>
+<robot name="my_robot">
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.2 0.2 0.2"/>
+      </geometry>
+    </visual>
+  </link>
+</robot>
+```
+
+**`spawn_robot.launch.py`**:
+
+```python
+import os
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch_ros.actions import Node
+
+def generate_launch_description():
+    pkg_name = 'my_robot_description' # Replace with your package name
+    robot_description_path = os.path.join(
+        get_package_share_directory(pkg_name),
+        'urdf',
+        'my_robot.urdf'
+    )
+
+    gazebo_launch_path = os.path.join(
+        get_package_share_directory('gazebo_ros'),
+        'launch',
+        'gazebo.launch.py'
+    )
+
+    return LaunchDescription([
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(gazebo_launch_path),
+            launch_arguments={'gazebo_args': '-s libgazebo_ros_init.so'}.items()
+        ),
+        Node(
+            package='robot_state_publisher',
+            executable='robot_state_publisher',
+            name='robot_state_publisher',
+            output='screen',
+            parameters=[{'robot_description': open(robot_description_path).read()}]
+        ),
+        Node(
+            package='gazebo_ros',
+            executable='spawn_entity.py',
+            arguments=['-entity', 'my_robot', '-topic', 'robot_description'],
+            output='screen'
+        )
+    ])
+```
+
+To run this:
+1.  Create a ROS 2 package (e.g., `my_robot_description`) and place `my_robot.urdf` in `urdf/` and `spawn_robot.launch.py` in `launch/`.
+2.  Build your package (`colcon build`).
+3.  Launch the simulation:
+    ```bash
+    ros2 launch my_robot_description spawn_robot.launch.py
+    ```
+4.  You can then bridge topics or publish directly to robot command topics (if configured with Gazebo ROS 2 control plugins) to interact with your robot.
+
+## 4. Unity for High-Fidelity Robotics Simulation (Weeks 7-8)
+
+### Overview
+
+Unity, primarily known as a game development platform, has emerged as a powerful tool for high-fidelity robotics simulation. Its strengths lie in:
+*   **Advanced Graphics Rendering**: Photorealistic environments and detailed robot models.
+*   **Rich Asset Store**: Access to a vast library of 3D models, environments, and tools.
+*   **Extensibility**: C# scripting allows for highly customized simulation logic and integration with external systems.
+*   **Cross-Platform Deployment**: Simulations can run on various platforms.
+*   **Synthetic Data Generation**: Powerful tools for creating large, diverse datasets for AI/ML training.
+
+### Unity Robotics Hub & ROS-TCP-Endpoint
+
+The **Unity Robotics Hub** is a collection of resources, tutorials, and packages designed to streamline the integration of Unity with robotics development workflows. A key component is the `ROS-TCP-Endpoint` package, which enables bidirectional communication between a Unity application and a ROS 2 network over TCP. This allows Unity to act as a ROS 2 node, sending and receiving messages to and from other ROS 2 nodes.
+
+### Unity Perception Package
+
+The **Unity Perception Package** is a powerful tool for generating synthetic datasets for machine learning training. It allows developers to:
+*   **Annotate Data**: Automatically generate ground truth annotations (bounding boxes, segmentation masks, depth maps, etc.) for objects in the scene.
+*   **Randomize Scenarios**: Vary object positions, textures, lighting, and other parameters to create diverse datasets.
+*   **Programmatic Control**: Control the simulation and data generation pipeline via C# scripts.
+This is invaluable for training computer vision models where real-world data collection can be costly and time-consuming.
+
+### Humanoid Robot Models in Unity
+
+Importing and manipulating humanoid robot models in Unity can be done through various methods:
+*   **URDF Importer**: The Unity Robotics Hub includes a URDF Importer package that allows you to directly import URDF files into Unity, converting them into Unity GameObjects with physics and joint configurations.
+*   **Custom 3D Models**: You can import humanoid models created in 3D modeling software (Blender, Maya) as FBX or OBJ files. These models can then be rigged and animated within Unity.
+*   **Animation**: Unity's animation system can be used to control humanoid robot movements, either through pre-recorded animations or inverse kinematics (IK) for dynamic control.
+
+### Example: Basic Unity Simulation of a Humanoid Robot Receiving Commands from a ROS 2 Node
+
+This example assumes you have the Unity Robotics Hub and ROS-TCP-Endpoint set up in your Unity project.
+
+**1. Unity Setup**:
+*   Import your humanoid robot model into Unity (e.g., using the URDF Importer).
+*   Add a `ROS-TCP-Endpoint` component to an empty GameObject in your scene. Configure its IP address and port.
+*   Create a C# script (e.g., `HumanoidController.cs`) to control the robot based on ROS 2 messages.
+
+**`HumanoidController.cs` (simplified)**:
+
+```csharp
+using UnityEngine;
+using Unity.Robotics.ROSTCPConnector;
+using RosMessageTypes.Geometry; // Assuming you're using Twist messages
+
+public class HumanoidController : MonoBehaviour
+{
+    private ROSConnection ros;
+    public string twistTopicName = "/humanoid/cmd_vel";
+    public float linearSpeed = 1.0f;
+    public float angularSpeed = 50.0f;
+
+    // References to your robot's rigidbodies/joints for movement
+    public Rigidbody baseRigidbody;
+
+    void Start()
+    {
+        ros = ROSConnection.Get';
+        ros.RegisterPublisher<TwistMsg>(twistTopicName);
+        ros.Subscribe<TwistMsg>(twistTopicName, ReceiveTwistMessage);
+    }
+
+    void ReceiveTwistMessage(TwistMsg twistMessage)
+    {
+        // Apply linear velocity
+        Vector3 linearVelocity = new Vector3(
+            (float)twistMessage.linear.x,
+            (float)twistMessage.linear.y,
+            (float)twistMessage.linear.z
+        ) * linearSpeed;
+        baseRigidbody.velocity = transform.TransformDirection(linearVelocity);
+
+        // Apply angular velocity (for rotation)
+        Vector3 angularVelocity = new Vector3(
+            (float)twistMessage.angular.x,
+            (float)twistMessage.angular.y,
+            (float)twistMessage.angular.z
+        ) * angularSpeed;
+        baseRigidbody.angularVelocity = transform.TransformDirection(angularVelocity);
+    }
+}
+```
+
+**2. ROS 2 Node (Python)**:
+
+Create a simple ROS 2 Python node to publish `Twist` messages to control the humanoid.
+
+**`humanoid_publisher.py`**:
+
+```python
+import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+
+class HumanoidPublisher(Node):
+
+    def __init__(self):
+        super().__init__('humanoid_publisher')
+        self.publisher_ = self.create_publisher(Twist, '/humanoid/cmd_vel', 10)
+        timer_period = 0.5  # seconds
+        self.timer = self.create_timer(timer_period, self.timer_callback)
+        self.i = 0
+
+    def timer_callback(self):
+        msg = Twist()
+        msg.linear.x = 0.5 # Move forward
+        # You can also add angular velocity for turning
+        # msg.angular.z = 0.2
+        self.publisher_.publish(msg)
+        self.get_logger().info(f'Publishing: Linear X="{msg.linear.x}"')
+        self.i += 1
+
+def main(args=None):
+    rclpy.init(args=args)
+    humanoid_publisher = HumanoidPublisher()
+    rclpy.spin(humanoid_publisher)
+    humanoid_publisher.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+```
+
+**3. Running the Simulation**:
+*   Run the Unity application.
+*   In your terminal, start the ROS 2 node:
+    ```bash
+    ros2 run your_package_name humanoid_publisher
+    ```
+    (Replace `your_package_name` with the actual name of your ROS 2 package.)
+
+You should see your humanoid robot in Unity respond to the `Twist` messages published by the ROS 2 node.
+
+## 5. Comparative Analysis: Gazebo vs. Unity
+
+| Feature                 | Gazebo                                          | Unity                                                                |
+| :---------------------- | :---------------------------------------------- | :------------------------------------------------------------------- |
+| **Primary Use Case**    | ROS-centric robot simulation, research, development, basic visualization | High-fidelity visualization, synthetic data generation, advanced rendering, complex environments |
+| **Physics Engine**      | ODE, Bullet, DART, Simbody (configurable)       | NVIDIA PhysX                                                         |
+| **Graphics Quality**    | Good, functional                                | Excellent, photorealistic                                            |
+| **ROS Integration**     | Native, `ros_gz_bridge` (ROS 2), `gazebo_ros_pkgs` (ROS 1) | Via `ROS-TCP-Endpoint` and Unity Robotics Hub, requires external package |
+| **Synthetic Data Gen.** | Limited, usually custom plugins                 | Excellent, with Unity Perception Package, advanced annotation tools    |
+| **Ease of Use**         | Requires understanding of URDF/SDF, XML         | Visual editor, C# scripting, steeper learning curve for advanced features |
+| **Customization**       | C++ plugins, SDF extensions                     | C# scripting, extensive API, Asset Store                             |
+| **Performance**         | Generally optimized for large robot populations | Can be resource-intensive for very complex scenes, but highly optimized rendering |
+| **Community & Support** | Strong ROS community support, OSRF              | Large game development community, growing robotics community, Unity Technologies support |
+
+**When to choose Gazebo:**
+*   You are primarily working within the ROS ecosystem and need tight integration.
+*   You need to simulate large numbers of robots or complex multi-robot systems.
+*   Your focus is on developing and testing control algorithms and basic robot behaviors.
+*   Photorealism is not the top priority.
+*   You require a battle-tested, open-source solution.
+
+**When to choose Unity:**
+*   You require high-fidelity rendering for visualization, user interfaces, or demonstration.
+*   You need to generate large, diverse synthetic datasets for training deep learning models (e.g., for perception tasks).
+*   Your simulation involves complex environmental interactions or human-robot interaction.
+*   You want to leverage advanced rendering techniques, post-processing effects, or custom visual elements.
+*   You need to integrate with external systems that benefit from Unity's extensibility.
+
+## 6. Chapter Summary
+
+In this module, we explored two powerful platforms for robotics simulation: Gazebo and Unity. We learned that simulation is an indispensable tool in modern robotics, enabling rapid prototyping, cost reduction, and safe testing.
+
+We delved into Gazebo, understanding its features for realistic physics, sensor simulation, and its tight integration with ROS 2 through `ros_gz_bridge`. We examined how `.world` and robot models (URDF/SDF) define simulation environments and robot kinematics.
+
+Subsequently, we explored Unity as a high-fidelity simulation environment. We covered the Unity Robotics Hub, the `ROS-TCP-Endpoint` for ROS 2 communication, and the Unity Perception Package for synthetic data generation. We also discussed how to incorporate humanoid robot models into Unity.
+
+Finally, we conducted a comparative analysis, highlighting the strengths and weaknesses of each platform to guide you in choosing the most appropriate tool for your specific robotics simulation needs. By mastering both, you are equipped with a versatile toolkit to tackle a wide range of robotics challenges.
