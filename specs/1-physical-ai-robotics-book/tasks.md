@@ -172,3 +172,14 @@ This final phase includes tasks for overall quality assurance and any remaining 
 - [ ] [status: todo] T087 Conduct a final review of the entire website for functionality, responsiveness, and adherence to design
 - [ ] [status: todo] T088 Verify all internal and external links are working correctly across the deployed site (conceptual)
 - [ ] [status: todo] T089 Publish the website to GitHub Pages (manual step, but a task to ensure it's considered)
+
+## Phase 15: Complete Placeholder Content
+
+This phase focuses on replacing the placeholder content in the introduction, glossary, and references files with full textbook-quality material.
+
+- [x] [status: done] T090 Replace `physical-ai-robotics-book/docs/introduction/introduction.md` placeholder content with a complete, multi-section academic introduction, including learning objectives, historical context, and an overview of Physical AI and Humanoid Robotics.
+- [x] [status: done] T091 Replace `physical-ai-robotics-book/docs/glossary.md` placeholder content with a full A-Z glossary (minimum 150–300 terms), including clear definitions and cross-references.
+- [x] [status: done] T092 Replace `physical-ai-robotics-book/docs/references.md` placeholder content with complete IEEE-style citations for all referenced studies, books, standards, research papers, and online resources, organized by type or appearance.
+- [x] [status: done] T093 Ensure all newly added content in `physical-ai-robotics-book/docs/introduction/introduction.md`, `physical-ai-robotics-book/docs/glossary.md`, and `physical-ai-robotics-book/docs/references.md` follows Docusaurus formatting conventions (e.g., Markdown/MDX, correct linking syntax).
+- [x] [status: done] T094 Add cross-link references where appropriate within `physical-ai-robotics-book/docs/introduction/introduction.md`, `physical-ai-robotics-book/docs/glossary.md`, and `physical-ai-robotics-book/docs/references.md` (e.g., glossary terms linked to chapters, references cited throughout content).
+- [ ] [status: todo] T095 Verify internal consistency of the newly added content with the rest of the book's style and tone.

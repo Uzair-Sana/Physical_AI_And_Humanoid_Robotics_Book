@@ -194,3 +194,14 @@ physical-ai-robotics-book/
     -   The GitHub repository where the project is hosted.
 - **`baseUrl` Setup**:
     -   Confirm that `baseUrl` in `docusaurus.config.ts` is correctly set to prevent broken links in the deployed site.
+
+## Complete placeholder content in intro, glossary, and references
+
+**Objective**: Replace placeholder files (`introduction.md`, `glossary.md`, `references.md`) with full textbook-quality content.
+
+**Details**:
+- Replace `physical-ai-robotics-book/docs/introduction.md` placeholder ("Introduction to Physical AI") with a complete, multi-section academic introduction aligned with book specifications, including learning objectives, historical context, and an overview of Physical AI and Humanoid Robotics.
+- Replace `physical-ai-robotics-book/docs/glossary.md` placeholder with a full A-Z glossary containing all key terms used across the textbook (minimum 150–300 terms), with clear definitions and cross-references.
+- Replace `physical-ai-robotics-book/docs/references.md` placeholder with complete IEEE-style citations for all referenced studies, books, standards, research papers, and online resources, organized by type or appearance.
+- Ensure all replacements follow Docusaurus formatting conventions (e.g., using Markdown/MDX for content, correct linking syntax) and maintain internal consistency with the rest of the book's style and tone.
+- Add cross-link references where appropriate (e.g., glossary terms linked to their first appearance in chapters, references cited throughout content using Docusaurus linking features).

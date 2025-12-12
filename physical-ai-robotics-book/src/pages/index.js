@@ -11,7 +11,7 @@ function Home() {
           <h1 className="hero__title">Physical AI & Humanoid Robotics</h1>
           <p className="hero__subtitle">A Spec-Driven Textbook for Embodied Intelligence, Humanoid Robots, and AI-Powered Robotics</p>
           <div className="margin-top--md">
-            <a className="button button--secondary button--lg" href="/physical-ai-robotics-book/docs/introduction">
+            <a className="button button--secondary button--lg" href="docs/introduction">
               Start Reading
             </a>
           </div>
@@ -80,7 +80,7 @@ function Home() {
           <div className="container">
             <a
               className="button button--primary button--lg"
-              href="https://github.com/physical-ai-robotics/physical-ai-robotics-book"
+              href="https://github.com/Uzair-Sana/Physical_AI_And_Humanoid_Robotics_Book.git"
               target="_blank"
               rel="noopener noreferrer">
               View on GitHub
