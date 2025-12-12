@@ -26,6 +26,21 @@ const config: Config = {
   projectName: 'Physical_AI_And_Humanoid_Robotics_Book', // Usually your repo name.
   deploymentBranch: 'gh-pages',
   trailingSlash: false,
+  presets: [
+    [
+      'classic',
+      {
+        docs: {
+          path: 'docs',          // <--- use the docs inside physical-ai-robotics-book
+          routeBasePath: '/',    // <--- this makes your book the HOME PAGE
+          sidebarPath: require.resolve('./sidebars.js'),
+        },
+        theme: {
+          customCss: require.resolve('./src/css/custom.css'),
+        },
+      },
+    ],
+  ],
 
   onBrokenLinks: 'throw',
 
