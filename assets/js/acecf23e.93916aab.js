@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkphysical_ai_robotics_book=globalThis.webpackChunkphysical_ai_robotics_book||[]).push([[1903],{1912:o=>{o.exports=JSON.parse('{"blogBasePath":"/Physical_AI_And_Humanoid_Robotics_Book/blog","blogTitle":"Blog","authorsListPath":"/Physical_AI_And_Humanoid_Robotics_Book/blog/authors"}')}}]);
