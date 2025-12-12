@@ -26,21 +26,6 @@ const config: Config = {
   projectName: 'Physical_AI_And_Humanoid_Robotics_Book', // Usually your repo name.
   deploymentBranch: 'gh-pages',
   trailingSlash: false,
-  presets: [
-    [
-      'classic',
-      {
-        docs: {
-          path: 'docs',          // <--- use the docs inside physical-ai-robotics-book
-          routeBasePath: '/',    // <--- this makes your book the HOME PAGE
-          sidebarPath: require.resolve('./sidebars.js'),
-        },
-        theme: {
-          customCss: require.resolve('./src/css/custom.css'),
-        },
-      },
-    ],
-  ],
 
   onBrokenLinks: 'throw',
 
@@ -62,7 +47,7 @@ const config: Config = {
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           editUrl:
-            'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
+            'https://github.com/Uzair-Sana/Physical_AI_And_Humanoid_Robotics_Book.git',
         },
         blog: {
           showReadingTime: true,
@@ -73,7 +58,7 @@ const config: Config = {
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
           editUrl:
-            'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
+            'https://github.com/Uzair-Sana/Physical_AI_And_Humanoid_Robotics_Book.git',
           // Useful options to enforce blogging best practices
           onInlineTags: 'warn',
           onInlineAuthors: 'warn',
@@ -182,7 +167,7 @@ const config: Config = {
           items: [
             {
               label: 'Blog',
-              to: '/physical-ai-robotics-book/blog',
+              to: '/blog',
             },
             {
               label: 'GitHub',

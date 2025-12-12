@@ -21,7 +21,7 @@ Humanoid robots, with their human-like form, offer unique advantages for operati
 
 ### Modular Structure:
 
-1.  **[Introduction to Physical AI](/docs/introduction/introduction)**: Foundational concepts and historical context.
+1.  **Introduction to Physical AI**: Foundational concepts and historical context.
 2.  **[ROS 2 Fundamentals](/docs/modules/ros2/)**: Core components and programming with [ROS 2](/docs/glossary#robotic-operating-system-ros).
 3.  **[Simulate Humanoid Robots with Gazebo & Unity](/docs/modules/gazebo-unity/)**: Building and simulating robots with [Gazebo](/docs/glossary#gazebo) and [Unity](/docs/glossary#unity-unity-3d).
 4.  **[Develop AI-Robot Brain with NVIDIA Isaac](/docs/modules/nvidia-isaac/)**: Advanced AI for [robotics](/docs/glossary#robotic-operating-system-ros) using [NVIDIA Isaac Sim](/docs/modules/nvidia-isaac/) and [Isaac ROS](/docs/modules/nvidia-isaac/).
