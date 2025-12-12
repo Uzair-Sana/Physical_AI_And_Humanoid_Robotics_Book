@@ -90,7 +90,7 @@ function Home() {
               href="#"
               target="_blank"
               rel="noopener noreferrer">
-              Deployed Site (Placeholder)
+              Deployed Site 
             </a>
           </div>
         </section>

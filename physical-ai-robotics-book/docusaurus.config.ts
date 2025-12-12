@@ -130,7 +130,7 @@ const config: Config = {
           label: 'VLA & Capstone',
         },
         {
-          href: 'https://github.com/physical-ai-robotics/physical-ai-robotics-book',
+          href: 'https://github.com/Uzair-Sana/Physical_AI_And_Humanoid_Robotics_Book.git',
           label: 'GitHub',
           position: 'right',
         },
@@ -144,23 +144,23 @@ const config: Config = {
           items: [
             {
               label: 'Introduction',
-              to: '/physical-ai-robotics-book/docs/introduction',
+              to: '/docs/introduction',
             },
             {
               label: 'ROS 2',
-              to: '/physical-ai-robotics-book/docs/modules/ros2',
+              to: '/docs/modules/ros2',
             },
             {
               label: 'Gazebo & Unity',
-              to: '/physical-ai-robotics-book/docs/modules/gazebo-unity',
+              to: '/docs/modules/gazebo-unity',
             },
             {
               label: 'NVIDIA Isaac',
-              to: '/physical-ai-robotics-book/docs/modules/nvidia-isaac',
+              to: '/docs/modules/nvidia-isaac',
             },
             {
               label: 'VLA & Capstone',
-              to: '/physical-ai-robotics-book/docs/modules/vla-capstone',
+              to: '/docs/modules/vla-capstone',
             },
           ],
         },
@@ -186,7 +186,7 @@ const config: Config = {
             },
             {
               label: 'GitHub',
-              href: 'https://github.com/physical-ai-robotics/physical-ai-robotics-book',
+              href: 'https://github.com/Uzair-Sana/Physical_AI_And_Humanoid_Robotics_Book.git',
             },
           ],
         },
